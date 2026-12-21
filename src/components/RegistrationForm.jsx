@@ -103,7 +103,7 @@ function RegistrationForm({ event }) {
   };
 
   return (
-    <form className="basic-form" onSubmit={handleSubmit}>
+    <form className="basic-form" onSubmit={handleSubmit} noValidate>
       <div className="form-group">
         <label htmlFor="studentName">Student Name</label>
         <input

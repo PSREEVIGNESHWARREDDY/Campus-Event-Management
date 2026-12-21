@@ -1,12 +1,32 @@
-import { sampleEvents, sampleRegistrations } from '../data/events';
+import { sampleEvents } from '../data/events';
 
 export const EVENTS_STORAGE_KEY = 'campus_events_data';
 export const REGISTRATIONS_STORAGE_KEY = 'campus_registrations_data';
 
+function getLocalDateString(date = new Date()) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+
+function isValidCurrentOrFutureDate(dateString) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+    return false;
+  }
+
+  const [year, month, day] = dateString.split('-').map(Number);
+  const parsedDate = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsedDate.toISOString().slice(0, 10) === dateString &&
+    dateString >= getLocalDateString()
+  );
+}
+
 /**
  * Retrieve events list.
- * TODO (Team Member 3): Load events from localStorage using EVENTS_STORAGE_KEY.
- * Seed localStorage with sampleEvents on first load so newly created organizer events persist.
+ * Load events from localStorage, seeding it with the starter events on first use.
  */
 export function getEvents() {
   try {
@@ -17,7 +37,10 @@ export function getEvents() {
     }
 
     const parsedEvents = JSON.parse(storedEvents);
-    return Array.isArray(parsedEvents) ? parsedEvents : sampleEvents;
+    if (!Array.isArray(parsedEvents)) {
+      throw new Error('Stored events data is not a list.');
+    }
+    return parsedEvents;
   } catch (error) {
     console.warn('Unable to read events from localStorage.', error);
     return sampleEvents;
@@ -26,7 +49,6 @@ export function getEvents() {
 
 /**
  * Retrieve a single event by ID.
- * TODO (Team Member 1 / Team Member 3): Ensure this reads from persisted localStorage events.
  */
 export function getEventById(eventId) {
   const events = getEvents();
@@ -35,14 +57,47 @@ export function getEventById(eventId) {
 
 /**
  * Save a newly created event from the Organizer Dashboard.
- * TODO (Team Member 3): Persist the new event in localStorage and return the updated events list.
  */
 export function saveEvent(newEvent) {
-  console.warn('Organizer event persistence is not part of this registration update.', newEvent);
-  return {
-    success: false,
-    message: 'Unable to save the event.',
+  const requiredFields = ['title', 'description', 'category', 'date', 'time', 'venue', 'organizer'];
+  if (
+    !newEvent ||
+    requiredFields.some((field) => !String(newEvent[field] || '').trim()) ||
+    !Number.isInteger(Number(newEvent.capacity)) ||
+    Number(newEvent.capacity) <= 0
+  ) {
+    return { success: false, message: 'Enter all event details and a positive whole-number capacity.' };
+  }
+  if (!isValidCurrentOrFutureDate(String(newEvent.date).trim())) {
+    return { success: false, message: 'Event date must be today or a valid future date.' };
+  }
+
+  const events = getEvents();
+  const id = newEvent.id || `evt-${Date.now()}`;
+  if (events.some((event) => event.id === id)) {
+    return { success: false, message: 'An event with this ID already exists. Please try again.' };
+  }
+  const event = {
+    ...newEvent,
+    id,
+    title: newEvent.title.trim(),
+    description: newEvent.description.trim(),
+    category: newEvent.category.trim(),
+    date: newEvent.date.trim(),
+    time: newEvent.time.trim(),
+    venue: newEvent.venue.trim(),
+    organizer: newEvent.organizer.trim(),
+    capacity: Number(newEvent.capacity),
   };
+
+  try {
+    const updatedEvents = [...events, event];
+    localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(updatedEvents));
+    return { success: true, message: 'Event created successfully.', event, events: updatedEvents };
+  } catch (error) {
+    console.warn('Unable to save event to localStorage.', error);
+    return { success: false, message: 'Unable to save the event. Please check browser storage and try again.' };
+  }
 }
 
 /**
@@ -56,7 +111,10 @@ export function getRegistrations() {
     }
 
     const parsedRegistrations = JSON.parse(storedRegistrations);
-    return Array.isArray(parsedRegistrations) ? parsedRegistrations : [];
+    if (!Array.isArray(parsedRegistrations)) {
+      throw new Error('Stored registrations data is not a list.');
+    }
+    return parsedRegistrations;
   } catch (error) {
     console.warn('Unable to read registrations from localStorage.', error);
     return [];
@@ -97,6 +155,16 @@ export function saveRegistration(registrationData) {
     };
   }
 
+  const requiredFields = ['studentName', 'email', 'rollNumber', 'department', 'yearOfStudy'];
+  if (
+    requiredFields.some((field) => !String(registrationData?.[field] || '').trim()) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(registrationData?.email || '').trim()) ||
+    !Number.isInteger(Number(event.capacity)) ||
+    Number(event.capacity) < 1
+  ) {
+    return { success: false, message: 'Enter valid information in all required fields.' };
+  }
+
   if (
     isDuplicateRegistration(
       registrationData?.eventId,
@@ -120,7 +188,7 @@ export function saveRegistration(registrationData) {
 
   const registrations = getRegistrations();
   const registration = {
-    id: `reg-${Date.now()}`,
+    id: `reg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     eventId: event.id,
     eventTitle: event.title,
     eventDate: event.date,
@@ -156,10 +224,8 @@ export function saveRegistration(registrationData) {
 
 /**
  * Count total registrations for a specific event.
- * TODO (Team Member 2 / Team Member 3): Compute dynamic count from persisted registrations.
  */
 export function getEventRegistrationCount(eventId) {
   const registrations = getRegistrations();
-  // Currently only reflects hardcoded sampleRegistrations
   return registrations.filter((reg) => reg.eventId === eventId).length;
 }

@@ -6,20 +6,19 @@ function EventDetails() {
   const { id } = useParams();
   const event = getEventById(id);
 
-  // TODO (Team Member 1 / Team Member 2): Improve error state UI when event ID does not exist
   if (!event) {
     return (
-      <div className="page-container">
+      <div className="page-container empty-state">
         <h1>Event Not Found</h1>
         <p>The requested event could not be located.</p>
         <Link to="/events">Back to Browse Events</Link>
+        <Link to="/">Return Home</Link>
       </div>
     );
   }
 
-  // TODO (Team Member 2): Compute dynamic registration count and remaining seats from LocalStorage
-  const sampleRegistrationCount = getEventRegistrationCount(event.id);
-  const availableSeatsPlaceholder = event.capacity - sampleRegistrationCount;
+  const registrationCount = getEventRegistrationCount(event.id);
+  const availableSeats = Math.max(0, event.capacity - registrationCount);
 
   return (
     <div className="page-container">
@@ -49,16 +48,21 @@ function EventDetails() {
             <Users size={16} /> <strong>Capacity:</strong> {event.capacity} seats
           </p>
           <p>
-            <strong>Registration Info (Sample):</strong> {sampleRegistrationCount} registered /{' '}
-            {availableSeatsPlaceholder} seats remaining (static placeholder)
+            <strong>Registration:</strong> {registrationCount} registered /{' '}
+            {availableSeats} seats remaining
           </p>
         </div>
 
-        {/* TODO (Team Member 2): Disable registration button if event is full or user is already registered */}
         <div className="details-actions">
-          <Link to={`/register/${event.id}`} className="btn-primary">
-            Register for Event
-          </Link>
+          {availableSeats > 0 ? (
+            <Link to={`/register/${event.id}`} className="btn-primary">
+              Register for Event
+            </Link>
+          ) : (
+            <button type="button" className="btn-primary" disabled>
+              Event is Full
+            </button>
+          )}
         </div>
       </div>
     </div>

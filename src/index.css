@@ -1,7 +1,3 @@
-/* Intentionally basic starter CSS for RepoRevive 90-minute challenge.
-   TODO (Team Member 3): Improve responsive styling for mobile/tablet breakpoints,
-   enhance typography, spacing, empty/error states, and card visual polish. */
-
 * {
   box-sizing: border-box;
 }
@@ -52,6 +48,26 @@ a:hover {
   gap: 16px;
 }
 
+.navbar-links a {
+  color: #374151;
+  padding: 6px 2px;
+}
+
+.navbar-links a.active {
+  color: #1a56db;
+  font-weight: bold;
+  border-bottom: 2px solid #1a56db;
+}
+
+.menu-toggle {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: #111827;
+  cursor: pointer;
+  padding: 6px;
+}
+
 /* Main layout */
 .main-content {
   max-width: 1080px;
@@ -97,10 +113,16 @@ a:hover {
 }
 
 .category-item {
+  display: inline-block;
   border: 1px solid #9ca3af;
   background-color: #f3f4f6;
   padding: 6px 12px;
   font-size: 0.9rem;
+}
+
+.category-item:hover {
+  background-color: #e0e7ff;
+  text-decoration: none;
 }
 
 /* Filter bar */
@@ -196,6 +218,16 @@ a:hover {
 .event-card-actions {
   margin-top: auto;
   padding-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seat-availability {
+  margin: 8px 0 0;
+  color: #374151;
+  font-size: 0.9rem;
+  font-weight: bold;
 }
 
 /* Buttons */
@@ -207,6 +239,20 @@ a:hover {
   font-size: 0.9rem;
   cursor: pointer;
   border: 1px solid #1a56db;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
 }
 
 .btn-primary {
@@ -297,6 +343,17 @@ a:hover {
   margin-top: 4px;
 }
 
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  margin-top: 16px;
+  background: #f9fafb;
+  border: 1px dashed #9ca3af;
+}
+
 /* My Registrations */
 .registrations-list {
   display: flex;
@@ -354,4 +411,99 @@ a:hover {
 
 .basic-table th {
   background-color: #f3f4f6;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.basic-table {
+  min-width: 620px;
+}
+
+@media (max-width: 900px) {
+  .event-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar {
+    padding: 10px 16px;
+  }
+
+  .navbar-inner {
+    flex-wrap: wrap;
+  }
+
+  .navbar-brand {
+    font-size: 1rem;
+    max-width: calc(100% - 48px);
+  }
+
+  .navbar-brand span {
+    line-height: 1.25;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .navbar-links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 10px;
+  }
+
+  .navbar-links.is-open {
+    display: flex;
+  }
+
+  .navbar-links a {
+    padding: 9px 4px;
+  }
+
+  .main-content {
+    margin: 14px auto;
+    padding: 0 10px;
+  }
+
+  .page-container {
+    padding: 15px;
+  }
+
+  .filter-bar,
+  .hero-actions,
+  .stats-grid {
+    flex-direction: column;
+  }
+
+  .filter-bar select {
+    min-height: 40px;
+  }
+
+  .event-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-header,
+  .registration-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .registration-actions {
+    flex-wrap: wrap;
+  }
+
+  .details-info p {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
 }

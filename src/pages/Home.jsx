@@ -5,7 +5,6 @@ import { getEvents } from '../services/storage';
 
 function Home() {
   const allEvents = getEvents();
-  const upcomingEvents = allEvents.slice(0, 3);
 
   return (
     <div className="page-container">
@@ -26,12 +25,16 @@ function Home() {
       </section>
 
       <section className="section-block">
-        <h2>Sample Event Categories</h2>
-        {/* TODO (Team Member 1): Make category items navigate to /events with pre-selected category filter */}
+        <h2>Event Categories</h2>
         <ul className="category-list">
           {EVENT_CATEGORIES.map((category) => (
-            <li key={category} className="category-item">
-              {category}
+            <li key={category}>
+              <Link
+                to={`/events?category=${encodeURIComponent(category)}`}
+                className="category-item"
+              >
+                {category}
+              </Link>
             </li>
           ))}
         </ul>
@@ -39,10 +42,10 @@ function Home() {
 
       <section className="section-block">
         <div className="section-header">
-          <h2>Upcoming Events</h2>
+          <h2>Events on Campus</h2>
           <Link to="/events">View all events</Link>
         </div>
-        <EventList events={upcomingEvents} />
+        <EventList events={allEvents} />
       </section>
     </div>
   );

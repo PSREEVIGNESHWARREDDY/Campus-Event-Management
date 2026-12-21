@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Calendar, MapPin, User } from 'lucide-react';
+import { getEventRegistrationCount } from '../services/storage';
 
 function EventCard({ event }) {
+  const registrationCount = getEventRegistrationCount(event.id);
+  const remainingSeats = Math.max(0, event.capacity - registrationCount);
   const shortDescription =
-    event.description.length > 100
+    (event.description || '').length > 100
       ? `${event.description.slice(0, 100)}...`
       : event.description;
 
@@ -31,11 +34,18 @@ function EventCard({ event }) {
           </p>
         </div>
 
-        {/* TODO (Team Member 1): Add remaining seats indicator and quick-register link */}
+        <p className="seat-availability">
+          {remainingSeats === 0 ? 'Full' : `${remainingSeats} seats remaining`}
+        </p>
         <div className="event-card-actions">
           <Link to={`/events/${event.id}`} className="btn-link">
             View Details
           </Link>
+          {remainingSeats > 0 && (
+            <Link to={`/register/${event.id}`} className="btn-primary">
+              Register
+            </Link>
+          )}
         </div>
       </div>
     </div>

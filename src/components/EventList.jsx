@@ -1,9 +1,20 @@
 import EventCard from './EventCard';
+import { Link } from 'react-router-dom';
 
-function EventList({ events }) {
-  // TODO (Team Member 1): Implement proper empty state UI and error handling when no events match search/filter
+function EventList({
+  events,
+  emptyMessage = 'There are no events to display yet.',
+  showOrganizerLink = true,
+}) {
   if (!events || events.length === 0) {
-    return <p>No events to display.</p>;
+    return (
+      <div className="empty-state" role="status">
+        <p>{emptyMessage}</p>
+        {showOrganizerLink && (
+          <Link to="/organizer" className="btn-secondary">Go to Organizer Dashboard</Link>
+        )}
+      </div>
+    );
   }
 
   return (
