@@ -1,10 +1,23 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import EventList from '../components/EventList';
 import { EVENT_CATEGORIES } from '../data/events';
 import { getEvents } from '../services/storage';
+import { getEventStart, isUpcomingEvent } from '../utils/eventDates';
 
 function Home() {
-  const allEvents = getEvents();
+  const [allEvents] = useState(getEvents);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const intervalId = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(intervalId);
+  }, []);
+  const upcomingEvents = allEvents
+    .filter((event) => isUpcomingEvent(event, now))
+    .sort(
+      (first, second) =>
+        getEventStart(first).date.getTime() - getEventStart(second).date.getTime()
+    );
 
   return (
     <div className="page-container">
@@ -42,10 +55,15 @@ function Home() {
 
       <section className="section-block">
         <div className="section-header">
-          <h2>Events on Campus</h2>
+          <h2>Upcoming Events</h2>
           <Link to="/events">View all events</Link>
         </div>
-        <EventList events={allEvents} />
+        <EventList
+          events={upcomingEvents}
+          now={now}
+          emptyMessage="There are no upcoming events right now. Browse all events or check back later."
+          showOrganizerLink={false}
+        />
       </section>
     </div>
   );

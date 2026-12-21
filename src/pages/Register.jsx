@@ -6,6 +6,7 @@ import {
   getEventRegistrationCount,
   getEvents,
 } from '../services/storage';
+import { isUpcomingEvent } from '../utils/eventDates';
 
 function Register() {
   const { id } = useParams();
@@ -14,6 +15,7 @@ function Register() {
   const event = id ? getEventById(id) : getEventById(selectedEventId);
   const isFull =
     event && getEventRegistrationCount(event.id) >= event.capacity;
+  const isPast = event && !isUpcomingEvent(event);
 
   if (id && !event) {
     return (
@@ -75,7 +77,11 @@ function Register() {
               <strong>Venue:</strong> {event.venue} | <strong>Organizer:</strong> {event.organizer}
             </p>
           </div>
-          {isFull ? (
+          {isPast ? (
+            <p className="placeholder-notice">
+              This event has started or passed. Registration is closed.
+            </p>
+          ) : isFull ? (
             <p className="placeholder-notice">This event is full and cannot accept registrations.</p>
           ) : (
             <RegistrationForm event={event} />

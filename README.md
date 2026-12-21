@@ -228,6 +228,7 @@ Supported categories (`EVENT_CATEGORIES`):
 - Attempting to register again for the same event with the same email or roll number is blocked with an informative message.
 - Event registration counts on **Event Details** and **Organizer Dashboard** update dynamically when new registrations are added.
 - Creating a new event in **Organizer Dashboard** validates inputs, saves to `localStorage`, updates dashboard metrics, and makes the event visible on **Home** and **Browse Events**.
+- **Home** displays only upcoming events and shows a live countdown for each; past events remain labeled as past in **Browse Events**, are not listed as upcoming, and cannot be registered for.
 - Empty states (no search results, no registrations) and invalid route IDs (`/events/invalid-id`) display clear messages and navigation links.
 - All pages are readable and usable on both desktop and mobile screen widths.
 

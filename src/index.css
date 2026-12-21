@@ -230,6 +230,20 @@ a:hover {
   font-weight: bold;
 }
 
+.event-countdown {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.event-countdown.is-upcoming {
+  color: #166534;
+}
+
+.event-countdown.is-past {
+  color: #6b7280;
+}
+
 /* Buttons */
 .btn-primary,
 .btn-secondary,

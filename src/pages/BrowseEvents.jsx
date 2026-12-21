@@ -18,7 +18,12 @@ function BrowseEvents() {
     );
   }, [requestedCategory]);
 
-  const events = getEvents();
+  const [events] = useState(getEvents);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const intervalId = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(intervalId);
+  }, []);
   const query = searchTerm.trim().toLocaleLowerCase();
   const displayedEvents = events.filter((event) => {
     const matchesSearch =
@@ -63,6 +68,7 @@ function BrowseEvents() {
 
       <EventList
         events={displayedEvents}
+        now={now}
         emptyMessage="No events match your search and category filters. Try changing the filters."
         showOrganizerLink={false}
       />

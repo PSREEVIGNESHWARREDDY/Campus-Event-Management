@@ -1,4 +1,5 @@
 import { sampleEvents } from '../data/events';
+import { isUpcomingEvent } from '../utils/eventDates';
 
 export const EVENTS_STORAGE_KEY = 'campus_events_data';
 export const REGISTRATIONS_STORAGE_KEY = 'campus_registrations_data';
@@ -152,6 +153,13 @@ export function saveRegistration(registrationData) {
     return {
       success: false,
       message: 'The selected event could not be found.',
+    };
+  }
+
+  if (!isUpcomingEvent(event)) {
+    return {
+      success: false,
+      message: 'Registration is closed because this event has started or passed.',
     };
   }
 

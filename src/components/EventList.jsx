@@ -5,6 +5,7 @@ function EventList({
   events,
   emptyMessage = 'There are no events to display yet.',
   showOrganizerLink = true,
+  now,
 }) {
   if (!events || events.length === 0) {
     return (
@@ -20,7 +21,7 @@ function EventList({
   return (
     <div className="event-list">
       {events.map((event) => (
-        <EventCard key={event.id} event={event} />
+        <EventCard key={event.id} event={event} now={now} />
       ))}
     </div>
   );

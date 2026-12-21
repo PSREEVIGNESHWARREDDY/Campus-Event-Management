@@ -1,9 +1,16 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Calendar, Clock, MapPin, User, Users } from 'lucide-react';
 import { getEventById, getEventRegistrationCount } from '../services/storage';
+import { getEventCountdown, isUpcomingEvent } from '../utils/eventDates';
 
 function EventDetails() {
   const { id } = useParams();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const intervalId = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(intervalId);
+  }, []);
   const event = getEventById(id);
 
   if (!event) {
@@ -19,6 +26,7 @@ function EventDetails() {
 
   const registrationCount = getEventRegistrationCount(event.id);
   const availableSeats = Math.max(0, event.capacity - registrationCount);
+  const isUpcoming = isUpcomingEvent(event, now);
 
   return (
     <div className="page-container">
@@ -51,10 +59,17 @@ function EventDetails() {
             <strong>Registration:</strong> {registrationCount} registered /{' '}
             {availableSeats} seats remaining
           </p>
+          <p>
+            <strong>Event status:</strong> {getEventCountdown(event, now)}
+          </p>
         </div>
 
         <div className="details-actions">
-          {availableSeats > 0 ? (
+          {!isUpcoming ? (
+            <button type="button" className="btn-primary" disabled>
+              Event has passed
+            </button>
+          ) : availableSeats > 0 ? (
             <Link to={`/register/${event.id}`} className="btn-primary">
               Register for Event
             </Link>
