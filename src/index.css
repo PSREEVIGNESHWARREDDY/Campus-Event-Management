@@ -283,6 +283,20 @@ a:hover {
   font-size: 0.9rem;
 }
 
+.confirmation-notice {
+  margin-top: 12px;
+  padding: 10px;
+  background-color: #dcfce7;
+  border: 1px solid #16a34a;
+  font-size: 0.9rem;
+}
+
+.field-error {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
 /* My Registrations */
 .registrations-list {
   display: flex;
